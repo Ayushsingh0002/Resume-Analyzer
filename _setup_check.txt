@@ -1,0 +1,5 @@
+flask: OK 3.0.3
+pdfplumber: OK 0.11.4
+requests: OK 2.32.3
+pytest: OK 9.2.0
+python: 3.13.12 (tags/v3.13.12:1cbe481, Feb  3 2026, 18:22:25) [MSC v.1944 64 bit (AMD64)]

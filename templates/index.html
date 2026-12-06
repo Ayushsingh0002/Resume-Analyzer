@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- Form card -->
+<section class="card mb-4" id="form-card" aria-labelledby="form-heading">
+    <div class="card-body">
+        <h2 class="card-title h4" id="form-heading">Analyze your resume</h2>
+        <p class="text-muted">Upload a PDF resume. Add a GitHub username and a job description to broaden the analysis.</p>
+
+        <form id="analyze-form" novalidate>
+            <div class="mb-3">
+                <label for="resume" class="form-label">Resume (PDF)</label>
+                <input class="form-control" type="file" id="resume" name="resume" accept=".pdf" required aria-describedby="resume-help">
+                <small id="resume-help" class="form-text text-muted">Only PDF files are accepted.</small>
+            </div>
+
+            <div class="mb-3">
+                <label for="github_username" class="form-label">GitHub username <span class="text-muted fw-normal">(optional)</span></label>
+                <input class="form-control" type="text" id="github_username" name="github_username" autocomplete="off">
+            </div>
+
+            <div class="mb-3">
+                <label for="job_description" class="form-label">Job description <span class="text-muted fw-normal">(optional)</span></label>
+                <textarea class="form-control" id="job_description" name="job_description" rows="4"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="analyze-btn">Analyze</button>
+            <small class="d-block mt-2 text-muted">Results are shown below after analysis.</small>
+        </form>
+    </div>
+</section>
+
+<!-- Results region (populated by JS) -->
+<section id="results" hidden aria-live="polite" aria-labelledby="results-heading">
+    <h2 class="h4 mb-3" id="results-heading">Results</h2>
+
+    <!-- Score card -->
+    <article class="card mb-3" id="score-card">
+        <div class="card-body">
+            <h3 class="card-title h5">Score</h3>
+            <div class="d-flex align-items-center gap-3 mb-2">
+                <span class="score-value" id="score-value" aria-label="Overall score">0</span>
+                <div class="progress mt-2" style="height: 1rem;">
+                    <div id="score-progress" class="progress-bar bg-success" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <span class="text-muted">out of 100</span>
+            </div>
+            <p class="text-muted mb-2">Breakdown (score conveyed as text, not color alone):</p>
+            <div class="breakdown-bar" id="breakdown-bar" role="list">
+                <div class="breakdown-seg" role="listitem">
+                    <span>Resume</span>
+                    <strong id="bd-resume">0</strong>
+                </div>
+                <div class="breakdown-seg" role="listitem">
+                    <span>GitHub</span>
+                    <strong id="bd-github">0</strong>
+                </div>
+                <div class="breakdown-seg" role="listitem">
+                    <span>Match</span>
+                    <strong id="bd-match">0</strong>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <!-- Skills card -->
+    <article class="card mb-3" id="skills-card">
+        <div class="card-body">
+            <h3 class="card-title h5">Extracted skills</h3>
+            <div id="skills-list" class="d-flex flex-wrap gap-2"></div>
+        </div>
+    </article>
+
+    <!-- GitHub card -->
+    <article class="card mb-3" id="github-card" hidden>
+        <div class="card-body">
+            <h3 class="card-title h5">GitHub</h3>
+            <div id="github-content"></div>
+        </div>
+    </article>
+
+    <!-- Matching card (resume vs GitHub) -->
+    <article class="card mb-3" id="match-card" hidden>
+        <div class="card-body">
+            <h3 class="card-title h5">Matching (resume vs GitHub)</h3>
+            <div id="match-content"></div>
+        </div>
+    </article>
+
+    <!-- Job-match card -->
+    <article class="card mb-3" id="job-match-card" hidden>
+        <div class="card-body">
+            <h3 class="card-title h5">Job match (resume vs job description)</h3>
+            <div id="job-match-content"></div>
+        </div>
+    </article>
+
+    <!-- Suggestions card -->
+    <article class="card mb-3" id="suggestions-card">
+        <div class="card-body">
+            <h3 class="card-title h5">Suggestions</h3>
+            <ul id="suggestions-list" class="mb-0"></ul>
+        </div>
+    </article>
+
+    <!-- Errors / warnings -->
+    <div id="error-banner" class="alert alert-warning" hidden role="alert"></div>
+
+    <!-- Action buttons -->
+    <div class="d-flex gap-2 mb-4">
+        <button type="button" class="btn btn-outline-secondary" id="analyze-again-btn">Analyze again</button>
+        <button type="button" class="btn btn-outline-primary" id="download-json-btn">Download JSON</button>
+    </div>
+</section>
+
+<!-- Spinner -->
+<div id="spinner" class="text-center py-5" hidden>
+    <div class="spinner-border" role="status">
+        <span class="visually-hidden">Analyzing...</span>
+    </div>
+    <p class="mt-2 text-muted">Analyzing...</p>
+</div>
+
+{% endblock %}

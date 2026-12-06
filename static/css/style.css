@@ -1,0 +1,167 @@
+:root {
+    --color-primary: #0d6efd;
+    --color-bg: #f7f8fa;
+    --color-card-bg: #ffffff;
+    --color-text: #212529;
+    --color-muted: #6c757d;
+    --color-border: #e3e6ea;
+    --color-resume: #0d6efd;
+    --color-github: #6f42c1;
+    --color-match: #198754;
+    --radius: 0.5rem;
+}
+
+body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+}
+
+.card {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* Progress bar animation */
+#score-progress {
+    transition: width 0.6s ease;
+}
+
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+/* Score */
+.score-value {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-primary);
+}
+
+.breakdown-bar {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.breakdown-seg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 80px;
+    padding: 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+}
+
+.breakdown-seg span {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+}
+
+.breakdown-seg strong {
+    font-size: 1.25rem;
+}
+
+/* Skill chips */
+.skill-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    background-color: #e7f1ff;
+    color: var(--color-primary);
+    border-radius: 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.empty-note {
+    color: var(--color-muted);
+    font-style: italic;
+}
+
+/* Match lists */
+.match-group {
+    margin-bottom: 0.75rem;
+}
+
+.match-group h4 {
+    font-size: 0.95rem;
+    color: var(--color-muted);
+    margin-bottom: 0.25rem;
+}
+
+.match-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.match-items .badge {
+    font-weight: 500;
+}
+
+/* GitHub stats */
+.github-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.75rem;
+}
+
+.github-stat {
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+.github-stat .stat-value {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.github-stat .stat-label {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+/* GitHub error state */
+.github-error {
+    color: #dc3545;
+}
+
+/* Spinner wrapper */
+#spinner {
+    min-height: 120px;
+}
+
+/* Dark theme overrides */
+[data-theme="dark"] {
+    --color-bg: #121212;
+    --color-card-bg: #1e1e1e;
+    --color-text: #e0e0e0;
+    --color-muted: #b0b0b0;
+    --color-border: #333333;
+    --color-primary: #bb86fc;
+    --color-resume: #bb86fc;
+    --color-github: #03dac5;
+    --color-match: #03dac5;
+}
+
+    .score-value {
+        font-size: 2.25rem;
+    }
+    .breakdown-seg {
+        min-width: 70px;
+    }
+    .github-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

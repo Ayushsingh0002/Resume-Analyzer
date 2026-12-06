@@ -1,0 +1,18 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "severity": "LOW",
+      "issue": "Empty-filename resume upload is not explicitly covered by the 'Resume missing' validation rule (design.md Error handling table + Input validation). The rule is stated as 'no resume field -> 400 {\"error\":\"No resume file provided\"}'. A submitted form with an empty file selection still puts a FileStorage in request.files['resume'] whose filename is '' (the standard Flask gotcha), so 'no resume field' is false even though no file was chosen. That case currently falls through to the Not-a-PDF check and returns 400 {\"error\":\"Resume must be a PDF\"} -- recoverable, but the message is misleading for 'no file selected'. Fix: make the condition 'no resume field OR request.files['resume'].filename == \"\"' and return 400 {\"error\":\"No resume file provided\"}."
+    },
+    {
+      "severity": "LOW",
+      "issue": "The standalone GET /api/github/<username> route has no stated username-format validation, unlike POST /api/analyze which validates github_username against ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38}[A-Za-z0-9])?$ -> 400 (design.md Input validation vs. Flask routes). Behavior is safe today (an invalid-format username hits the GitHub API, returns 404, raises GithubUserNotFound, maps to 404) so this is not a crash, but it is an undocumented inconsistency between the two GitHub surfaces. Fix: either apply the same regex to the path username (-> 400 on mismatch) for parity, or explicitly state the standalone route relies on GitHub's 404 -> GithubUserNotFound -> 404 and does not pre-validate the format."
+    },
+    {
+      "severity": "LOW",
+      "issue": "Frontend JS specifies 'expose a download/again button' without defining what 'download' does (design.md Frontend -> static/js/app.js). The 'again'/reset interpretation is obvious, but 'download' is an unspecified action (download the JSON result? the parsed resume? a report?). It is a UI flourish, not part of the JSON contract (frontend is manually verified, out of automated scope), so it does not block the migration. Fix: drop 'download' so the button is just 'Analyze again' (reset form/results), OR specify it triggers a client-side download of the analysis JSON (Blob from the /api/analyze response) -- pick one."
+    }
+  ],
+  "reviewDoc": "d:\\Desktop\\resume analyzer/.agents/tasks/design.md"
+}

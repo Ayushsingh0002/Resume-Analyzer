@@ -1,0 +1,7 @@
+{
+  "task_id": "task-flask-migration",
+  "task_description": "Migrate the Resume Analyzer from a single-file Streamlit app (app.py) to a Flask web application with a Bootstrap-5 single-page UI, reusing the six analysis modules. Includes backend module robustness fixes (skill_extractor path/lowercase, github_analyzer typed exceptions, resume_scoring score_breakdown, resume_suggestions comma-join polish), a new app.py Flask app factory with JSON AJAX endpoints (/, /api/health, /api/parse-resume, /api/github/<username>, /api/analyze) with validation + GitHub-failure degradation, Jinja2 templates + static CSS/JS, and pytest unit + integration tests.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}
