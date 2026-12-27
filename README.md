@@ -90,7 +90,7 @@ Download or clone this repository, then open a terminal in the project root (the
 ```powershell
 python -m venv venv
 .\venv\Scripts\Activate.ps1
-python -m pip install -r requirement.txt
+python -m pip install -r requirements.txt
 python app.py
 ```
 
@@ -98,7 +98,7 @@ If PowerShell blocks virtual environment activation, use the environment's Pytho
 
 ```powershell
 python -m venv venv
-.\venv\Scripts\python.exe -m pip install -r requirement.txt
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
 .\venv\Scripts\python.exe app.py
 ```
 
@@ -107,15 +107,15 @@ python -m venv venv
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-python -m pip install -r requirement.txt
+python -m pip install -r requirements.txt
 python app.py
 ```
 
 Open **[http://127.0.0.1:5000](http://127.0.0.1:5000)** in your browser.
 
-> The application uses Flask's local development server in debug mode. Do not expose this server publicly as a production deployment.
+> The application uses Flask's local development server with debug disabled. Do not expose this server publicly as a production deployment.
 >
-> The dependency filename in this project is `requirement.txt` (singular). If you rename it to the conventional `requirements.txt`, update the installation commands accordingly.
+> On Vercel the request cap is 4 MB, including multipart overhead.
 
 ## Usage
 
@@ -219,7 +219,7 @@ resume-analyzer/
 │   └── index.html            # Main application interface
 ├── static/                   # Custom CSS and JavaScript
 ├── tests/                    # Automated unit tests
-├── requirement.txt           # Pinned Python dependencies
+├── requirements.txt           # Pinned Python dependencies
 └── README.md                 # Project documentation
 ```
 
@@ -227,7 +227,7 @@ The application separates parsing, skill extraction, external API integration, s
 
 ## Testing
 
-The documented test suite contains **26 unit tests** covering skill extraction, matching, scoring, suggestions, and GitHub analysis with mocked HTTP requests.
+The documented test suite contains **automated unit tests** covering skill extraction, matching, scoring, suggestions, and GitHub analysis with mocked HTTP requests.
 
 Run the suite from the project root after installing the dependencies:
 

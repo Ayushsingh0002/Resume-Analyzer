@@ -1,4 +1,6 @@
 import io
+import os
+import secrets
 import re
 
 from flask import Flask, request, jsonify, render_template
@@ -17,7 +19,7 @@ from resume_suggestions import generate_suggestions
 
 
 # GitHub username rules: alphanumeric or hyphen, max 39 chars, no leading/trailing hyphen.
-USERNAME_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38}[A-Za-z0-9])?$")
+USERNAME_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 
 # Zero-default structures used when GitHub is omitted or fails, so scoring is resume-only.
 ZERO_GITHUB_DATA = {"repo_count": 0, "stars": 0, "activity": 0, "languages": []}
@@ -29,8 +31,9 @@ MAX_JOB_DESCRIPTION = 20000
 def create_app():
     """Application factory: configures and returns the Flask app with all routes."""
     app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB upload cap -> 413
-    app.secret_key = "resume-analyzer-dev-key"
+    max_mb = 4 if os.getenv("VERCEL") else 10
+    app.config["MAX_CONTENT_LENGTH"] = max_mb * 1024 * 1024
+    app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
     # ------------------------------------------------------------------ helpers
     def validate_resume():
@@ -49,12 +52,16 @@ def create_app():
                 or resume.mimetype == "application/pdf"):
             app.logger.warning("Resume upload is not a PDF")
             return None, (jsonify({"error": "Resume must be a PDF"}), 400)
+        header = resume.stream.read(5)
+        resume.stream.seek(0)
+        if header != b'%PDF-':
+            return None, (jsonify({'error': 'Invalid PDF content'}), 422)
         return resume, None
 
     # ------------------------------------------------------------------- routes
     @app.route("/")
     def index():
-        return render_template("index.html")
+        return render_template("index.html", max_upload_mb=max_mb)
 
     @app.route("/api/health")
     def health():
@@ -184,17 +191,27 @@ def create_app():
     @app.errorhandler(413)
     def too_large(e):
         app.logger.warning("Upload exceeded MAX_CONTENT_LENGTH")
-        return jsonify({"error": "File too large (max 10 MB)"}), 413
+        return jsonify({"error": f"File too large (max {max_mb} MB)"}), 413
 
     @app.errorhandler(500)
     def internal_error(e):
         app.logger.error("Unhandled server error", exc_info=True)
         return jsonify({"error": "Internal server error"}), 500
 
+    @app.after_request
+    def privacy_headers(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
+        if request.path.startswith("/api/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    app = create_app()
     print("Resume Analyzer running at http://127.0.0.1:5000")
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=False)

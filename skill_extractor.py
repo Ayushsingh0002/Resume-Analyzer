@@ -11,4 +11,4 @@ def extract_skills(text):
         if re.search(rf"(?<!\w){re.escape(skill)}(?!\w)", text, re.IGNORECASE):
             found_skills.append(skill)
 
-    return list(set(found_skills))
+    return sorted(set(found_skills), key=str.casefold)

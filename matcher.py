@@ -1,10 +1,9 @@
 def match_skills(resume_skills, github_languages):
-    matched = set(resume_skills).intersection(set(github_languages))
-    missing = set(resume_skills) - set(github_languages)
-    extra = set(github_languages) - set(resume_skills)
-
+    """Compare normalized names, retaining the original display labels."""
+    resume = {s.casefold(): s for s in resume_skills}
+    other = {s.casefold(): s for s in github_languages}
     return {
-        "matched": list(matched),
-        "missing": list(missing),
-        "extra": list(extra)
+        "matched": sorted(resume[k] for k in resume.keys() & other.keys()),
+        "missing": sorted(resume[k] for k in resume.keys() - other.keys()),
+        "extra": sorted(other[k] for k in other.keys() - resume.keys()),
     }
