@@ -1,4 +1,6 @@
 import io
+import os
+import secrets
 import re
 
 from flask import Flask, request, jsonify, render_template
@@ -17,7 +19,7 @@ from resume_suggestions import generate_suggestions
 
 
 # GitHub username rules: alphanumeric or hyphen, max 39 chars, no leading/trailing hyphen.
-USERNAME_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38}[A-Za-z0-9])?$")
+USERNAME_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 
 # Zero-default structures used when GitHub is omitted or fails, so scoring is resume-only.
 ZERO_GITHUB_DATA = {"repo_count": 0, "stars": 0, "activity": 0, "languages": []}
@@ -30,7 +32,7 @@ def create_app():
     """Application factory: configures and returns the Flask app with all routes."""
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB upload cap -> 413
-    app.secret_key = "resume-analyzer-dev-key"
+    app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
     # ------------------------------------------------------------------ helpers
     def validate_resume():
@@ -49,6 +51,10 @@ def create_app():
                 or resume.mimetype == "application/pdf"):
             app.logger.warning("Resume upload is not a PDF")
             return None, (jsonify({"error": "Resume must be a PDF"}), 400)
+        header = resume.stream.read(5)
+        resume.stream.seek(0)
+        if header != b'%PDF-':
+            return None, (jsonify({'error': 'Invalid PDF content'}), 422)
         return resume, None
 
     # ------------------------------------------------------------------- routes
@@ -197,4 +203,4 @@ def create_app():
 if __name__ == "__main__":
     app = create_app()
     print("Resume Analyzer running at http://127.0.0.1:5000")
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=False)
