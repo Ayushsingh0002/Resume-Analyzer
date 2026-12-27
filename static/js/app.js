@@ -78,8 +78,8 @@
         }
         var groups = [
             { title: "Matched", items: data.matched, cls: "bg-success" },
-            { title: "Missing", items: data.missing, cls: "bg-warning text-dark" },
-            { title: "Extra", items: data.extra, cls: "bg-secondary" },
+            { title: "Only in " + labelA, items: data.missing, cls: "bg-warning text-dark" },
+            { title: "Only in " + labelB, items: data.extra, cls: "bg-secondary" },
         ];
         var anyItems = false;
         groups.forEach(function (g) {

@@ -22,30 +22,35 @@ def get_github_data(username):
 
     if resp.status_code == 404:
         raise GithubUserNotFound
-    if resp.status_code == 403:
+    if resp.status_code in (403, 429):
         raise GithubRateLimit
     if resp.status_code != 200:
         raise GithubUnavailable
 
-    repos = resp.json()
+    try:
+        repos = resp.json()
+    except ValueError as exc:
+        raise GithubUnavailable from exc
     if not isinstance(repos, list):
         raise GithubUnavailable
 
+    if any(not isinstance(r, dict) for r in repos):
+        raise GithubUnavailable
     repo_count = len(repos)
-    stars = sum(r["stargazers_count"] for r in repos)
+    stars = sum((r.get("stargazers_count") or 0) for r in repos)
 
     languages = set()
     recent_activity = 0
 
     for repo in repos:
-        if repo["language"]:
-            languages.add(repo["language"])
-        if repo["updated_at"]:
+        if repo.get("language"):
+            languages.add(repo.get("language"))
+        if repo.get("updated_at"):
             recent_activity += 1
 
     return {
         "repo_count": repo_count,
         "stars": stars,
-        "languages": list(languages),
+        "languages": sorted(languages),
         "activity": recent_activity
     }

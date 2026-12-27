@@ -12,17 +12,17 @@
             <div class="mb-3">
                 <label for="resume" class="form-label">Resume (PDF)</label>
                 <input class="form-control" type="file" id="resume" name="resume" accept=".pdf" required aria-describedby="resume-help">
-                <small id="resume-help" class="form-text text-muted">Only PDF files are accepted.</small>
+                <small id="resume-help" class="form-text text-muted">PDF only, up to {{ max_upload_mb }} MB per request. Use an anonymized resume for public demos.</small>
             </div>
 
             <div class="mb-3">
                 <label for="github_username" class="form-label">GitHub username <span class="text-muted fw-normal">(optional)</span></label>
-                <input class="form-control" type="text" id="github_username" name="github_username" autocomplete="off">
+                <input class="form-control" type="text" id="github_username" name="github_username" maxlength="39" autocomplete="off">
             </div>
 
             <div class="mb-3">
                 <label for="job_description" class="form-label">Job description <span class="text-muted fw-normal">(optional)</span></label>
-                <textarea class="form-control" id="job_description" name="job_description" rows="4"></textarea>
+                <textarea class="form-control" id="job_description" name="job_description" maxlength="20000" rows="4"></textarea>
             </div>
 
             <button type="submit" class="btn btn-primary" id="analyze-btn">Analyze</button>
